@@ -3,6 +3,12 @@
 namespace App\Filament\Admin\Resources\Tickets\Tables;
 
 use Filament\Actions\BulkActionGroup;
+use Filament\Support\Icons\Heroicon;
+use App\Filament\Exports\TicketExporter;
+use Filament\Actions\ExportAction;
+use Filament\Actions\ExportBulkAction;
+use Filament\Actions\Exports\Enums\ExportFormat;
+use Filament\Actions\Exports\Models\Export;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
 use Filament\Actions\ViewAction;
@@ -79,10 +85,20 @@ class TicketsTable
                 ViewAction::make(),
                 EditAction::make(),
             ])
-            ->headerActions([])
+            ->headerActions([
+                ExportAction::make()
+                    ->label('Export')
+                    ->icon(Heroicon::OutlinedArrowDownOnSquare)
+                    ->exporter(TicketExporter::class)
+                    ->formats([ExportFormat::Xlsx, ExportFormat::Csv])
+                    ->fileName(fn(Export $export) => 'tickets-' . now()->format('Ymd-His')),
+            ])
             ->toolbarActions([
                 BulkActionGroup::make([
                     DeleteBulkAction::make(),
+                    ExportBulkAction::make()
+                        ->label('Export selected')
+                        ->exporter(TicketExporter::class),
                 ]),
             ]);
     }
